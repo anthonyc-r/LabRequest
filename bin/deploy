@@ -34,9 +34,12 @@ set +a
 export RAILS_ENV=production
 cd /home/debian/lab_request
 umask 0007
-mkdir -p log tmp/pids storage
+# Runtime directories belong to the service user after each deployment.
+# Restore build access before creating nested directories or running Rails.
+sudo -n install -d -o debian -g lab-request -m 770 log tmp storage
 sudo -n chown -R debian:lab-request log tmp storage
 sudo -n chmod -R g+rwX log tmp storage
+mkdir -p tmp/pids
 bundle config set --local without 'development test'
 bundle config set --local path 'vendor/bundle'
 bundle install
