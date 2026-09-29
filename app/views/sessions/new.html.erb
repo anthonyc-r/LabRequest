@@ -9,6 +9,6 @@
       <%= button_to '/auth/microsoft', class: 'button microsoft-button', data: { turbo: false } do %><span class="microsoft-logo"><i></i><i></i><i></i><i></i></span>Continue with Microsoft<% end %>
     <% else %><div class="setup-notice"><%= icon(:info) %><span>Microsoft sign-in needs an app registration. See the project README for setup.</span></div><% end %>
     <div class="login-security"><%= icon(:users) %><span>New here? Sign in to add your school to LabRequest, or use an invitation link to join your colleagues.</span></div>
-    <% if Rails.env.development? %><div class="demo-section"><span class="eyebrow">EXPLORE THE DEMO</span><p>Take a look around as a member of Oakwood Academy.</p><div class="button-row"><%= button_to 'Lab technician', demo_session_path('technician'), class: 'button primary' %><%= button_to 'Teacher', demo_session_path('teacher'), class: 'button secondary' %></div><small>Demo access is available only in development.</small></div><% end %>
+    <div class="demo-section"><span class="eyebrow">EXPLORE THE DEMO</span><p>Try a private copy of Oakwood Academy. No sign-in needed.</p><div class="button-row"><%= button_to 'Lab technician', demo_session_path('technician'), class: 'button primary' %><%= button_to 'Teacher', demo_session_path('teacher'), class: 'button secondary' %></div><small>Your demo expires after two hours. Use sample information only.</small></div>
   </div></section>
 </div>

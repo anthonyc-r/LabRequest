@@ -52,8 +52,10 @@ sudo -n chmod -R g+rX,o-rwx /home/debian/lab_request
 sudo -n chown -R lab-request:lab-request log tmp storage
 sudo -n chmod -R g+rwX log tmp storage
 sudo -n install -m 644 config/deploy/lab-request.service /etc/systemd/system/lab-request.service
+sudo -n install -m 644 config/deploy/lab-request-demo-cleanup.service /etc/systemd/system/lab-request-demo-cleanup.service
+sudo -n install -m 644 config/deploy/lab-request-demo-cleanup.timer /etc/systemd/system/lab-request-demo-cleanup.timer
 sudo -n systemctl daemon-reload
-sudo -n systemctl enable --now lab-request.service
+sudo -n systemctl enable --now lab-request.service lab-request-demo-cleanup.timer
 curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 \
   -H "Host: $(ruby -ruri -e 'puts URI(ENV.fetch("APP_URL")).host')" \
   -H 'X-Forwarded-Proto: https' http://127.0.0.1:3100/up

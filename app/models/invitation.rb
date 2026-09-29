@@ -6,6 +6,7 @@ class Invitation < ApplicationRecord
   validates :token_digest, :expires_at, presence: true
   attr_reader :plain_token
   before_validation :generate_token, on: :create
+  validate { errors.add(:base, "Invitations are unavailable in the demo.") if organization&.demo? }
 
   def self.find_by_token(token)
     find_by(token_digest: Digest::SHA256.hexdigest(token.to_s))
@@ -16,6 +17,7 @@ class Invitation < ApplicationRecord
   end
 
   def accept!(user)
+    raise ArgumentError, "Demo accounts cannot accept invitations." if user.demo? || organization.demo?
     with_lock do
       raise ArgumentError, "This invitation has expired or has already been used." unless active?
       raise ArgumentError, "Sign in with the email address specified on this invitation." if email.present? && email != user.email

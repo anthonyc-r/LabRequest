@@ -7,7 +7,7 @@ class SessionsController < ApplicationController
   def create
     auth = request.env["omniauth.auth"]
     return redirect_to(sign_in_path, alert: "Microsoft sign-in could not be verified.") unless auth && auth.provider == "microsoft" && auth.uid.present?
-    user = User.find_or_initialize_by(microsoft_uid: auth.uid)
+    user = User.where(demo_organization_id: nil).find_or_initialize_by(microsoft_uid: auth.uid)
     user.update!(name: auth.info.name, email: auth.info.email)
     sign_in(user)
   rescue ActiveRecord::RecordInvalid
@@ -22,13 +22,6 @@ class SessionsController < ApplicationController
     invitation = session[:invitation_token]
     reset_session
     redirect_to(invitation.present? ? join_path(invitation) : sign_in_path, notice: "You have been signed out.")
-  end
-
-  def demo
-    return head(:not_found) unless Rails.env.development? && %w[teacher technician].include?(params[:role])
-    user = User.find_by(microsoft_uid: "demo-#{params[:role]}")
-    return redirect_to(sign_in_path, alert: "Run bin/rails db:seed to set up the demo.") unless user
-    sign_in(user)
   end
 
   private

@@ -1,5 +1,6 @@
 class OrganizationsController < ApplicationController
   skip_before_action :require_organization
+  before_action :require_real_account
   def new
     @organization = Organization.new(time_zone: "London")
   end

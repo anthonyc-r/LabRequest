@@ -1,0 +1,9 @@
+<% if current_user&.demo? %>
+  <section class="demo-banner" aria-label="Demo session">
+    <div><strong>Your private demo</strong><span>Changes are disposable. Expires at <%= current_organization.demo_expires_at.strftime('%H:%M') %> (<%= current_organization.time_zone %>).</span></div>
+    <div class="button-row">
+      <%= button_to "Try #{technician? ? 'teacher' : 'technician'} view", demo_session_path(technician? ? 'teacher' : 'technician'), class: 'button secondary small' %>
+      <%= button_to 'Exit demo', sign_out_path, method: :delete, class: 'button secondary small' %>
+    </div>
+  </section>
+<% end %>

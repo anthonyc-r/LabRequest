@@ -3,12 +3,12 @@ require "test_helper"
 class WorkflowsTest < ActionDispatch::IntegrationTest
   setup { build_school }
 
-  test "protected pages require authentication and no demo route exists in test" do
+  test "protected pages require authentication and invalid demo roles are rejected" do
     [ root_path, equipment_index_path, timetable_path, invitations_path, new_equipment_request_path ].each do |path|
       get path
       assert_redirected_to sign_in_path
     end
-    post "/demo/technician"
+    post "/demo/administrator"
     assert_response :not_found
   end
 

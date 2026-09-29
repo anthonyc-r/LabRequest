@@ -9,13 +9,34 @@ Requires Ruby 4.0.6 and Bundler. SQLite is included through the `sqlite3` gem.
 ```sh
 bundle install
 bin/rails db:prepare
-bin/rails db:seed
 bin/rails server -p 3100
 ```
 
-Open [LabRequest](http://localhost:3100). Use **Lab technician** or **Teacher** on the sign-in page to explore the Oakwood Academy demo. Demo sign-in and sample data are available only in development. No Microsoft credentials are needed for the demo.
+Open [LabRequest](http://localhost:3100). Use **Lab technician** or **Teacher** on the sign-in page to explore the Oakwood Academy demo. The demo is available locally and on the live site. No Microsoft credentials are needed for the demo.
 
-The seed task is additive and can be run again without duplicating the sample school, users, stock or lessons. Sample lessons are dated relative to the first seed run; they do not move when seeds run again.
+Each new demo visitor gets their own sample school, inventory, staff and lessons, dated relative to the start of that demo. `db:seed` does not create shared demo accounts.
+
+## Live demo
+
+Choose **Lab technician** or **Teacher** on the sign-in page. A banner identifies the demo and lets you switch roles or exit. Role switching preserves your sample school and edits.
+
+- Each browser session gets its own school and demo accounts; visitors do not share data.
+- Demo sessions expire after two hours. Starting again creates fresh sample data.
+- Demo accounts can request, cancel, approve and deny equipment requests and edit their sample inventory.
+- Demo accounts cannot join real schools, create additional schools, create invitations or accept invitation links. Membership validation also prevents real accounts from joining demo schools.
+- Use sample information only. Demo edits are disposable.
+- Starting demos is limited to eight attempts per IP address every ten minutes; switching roles within an active demo does not consume this limit. At most 100 demo schools can exist at once.
+- Expired demo data is removed before new demos are created and by the daily `lab-request-demo-cleanup.timer`. Real school data is excluded from cleanup.
+
+`bin/deploy` installs and enables the cleanup service and timer with the same service-user isolation as the app. To inspect or run it on the server:
+
+```sh
+sudo systemctl status lab-request-demo-cleanup.timer
+sudo systemctl start lab-request-demo-cleanup.service
+sudo journalctl -u lab-request-demo-cleanup.service -n 30 --no-pager
+```
+
+For local cleanup, run `bin/rails demo:cleanup`.
 
 ## What is included
 
@@ -124,7 +145,7 @@ scp config/deploy/lab-request.service debian@51.195.216.102:/tmp/lab-request.ser
 ssh debian@51.195.216.102 'sudo install -m 644 /tmp/lab-request.service /etc/systemd/system/lab-request.service && sudo systemctl daemon-reload'
 ```
 
-5. Run `bin/deploy` locally. It copies the application, installs production gems, compiles assets, prepares the database and starts the service. No demo accounts are seeded in production.
+5. Run `bin/deploy` locally. It copies the application, installs production gems, compiles assets, prepares the database and starts the service. Private demo schools are created on demand; the daily cleanup timer is installed and enabled.
 6. Copy `config/deploy/nginx.conf.example` to `/etc/nginx/sites-available/lab-request` on the server. Enable the site, validate Nginx, then obtain the certificate:
 
 ```sh

@@ -5,7 +5,7 @@ Rails.application.routes.draw do
   get "auth/microsoft/callback", to: "sessions#create"
   get "auth/failure", to: "sessions#failure"
   delete "sign-out", to: "sessions#destroy", as: :sign_out
-  post "demo/:role", to: "sessions#demo", as: :demo_session if Rails.env.development?
+  post "demo/:role", to: "demo_sessions#create", as: :demo_session
   resources :organizations, only: [ :new, :create ] do
     post :switch, on: :member
   end

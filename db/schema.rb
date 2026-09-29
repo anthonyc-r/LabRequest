@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_29_000200) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_29_000300) do
   create_table "equipment", force: :cascade do |t|
     t.boolean "archived", default: false, null: false
     t.string "category", default: "General", null: false
@@ -76,9 +76,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_29_000200) do
 
   create_table "organizations", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.datetime "demo_expires_at"
     t.string "name", null: false
     t.string "time_zone", default: "London", null: false
     t.datetime "updated_at", null: false
+    t.index ["demo_expires_at"], name: "index_organizations_on_demo_expires_at"
   end
 
   create_table "request_items", force: :cascade do |t|
@@ -97,10 +99,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_29_000200) do
 
   create_table "users", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.integer "demo_organization_id"
     t.string "email", null: false
     t.string "microsoft_uid", null: false
     t.string "name", null: false
     t.datetime "updated_at", null: false
+    t.index ["demo_organization_id"], name: "index_users_on_demo_organization_id"
     t.index ["microsoft_uid"], name: "index_users_on_microsoft_uid", unique: true
   end
 
@@ -113,4 +117,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_29_000200) do
   add_foreign_key "memberships", "users"
   add_foreign_key "request_items", "equipment"
   add_foreign_key "request_items", "equipment_requests"
+  add_foreign_key "users", "organizations", column: "demo_organization_id"
 end

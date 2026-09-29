@@ -3,6 +3,8 @@ class InvitationsController < ApplicationController
   skip_before_action :require_organization, only: [ :accept ]
   before_action :require_technician, only: [ :index, :create, :destroy ]
 
+  before_action :require_real_account, only: [ :create, :destroy, :show, :accept ]
+
   def index
     load_team
     @invitation = current_organization.invitations.new(role: "teacher")
