@@ -1,0 +1,14 @@
+/.git/
+/.github/
+/.bundle/
+/.env*
+/config/master.key
+/config/credentials/*.key
+/storage/
+/log/
+/tmp/
+/vendor/bundle/
+/node_modules/
+/coverage/
+/public/assets/
+.DS_Store

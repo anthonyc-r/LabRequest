@@ -1,0 +1,38 @@
+[Unit]
+Description=LabRequest (Puma)
+After=network.target
+
+[Service]
+Type=simple
+User=lab-request
+Group=lab-request
+WorkingDirectory=/home/debian/lab_request
+Environment=HOME=/home/debian
+Environment=RBENV_ROOT=/home/debian/.rbenv
+Environment=PATH=/home/debian/.rbenv/shims:/home/debian/.rbenv/bin:/usr/local/bin:/usr/bin:/bin
+Environment=RAILS_ENV=production
+Environment=BIND_ADDRESS=tcp://127.0.0.1:3100
+EnvironmentFile=/home/debian/lab_request.env
+ExecStart=/home/debian/.rbenv/shims/bundle exec puma -C config/puma.rb
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+StateDirectory=lab-request
+StateDirectoryMode=0700
+NoNewPrivileges=true
+ProtectHome=tmpfs
+ProtectSystem=strict
+BindReadOnlyPaths=/home/debian/lab_request /home/debian/.rbenv
+BindPaths=/home/debian/lab_request/log /home/debian/lab_request/tmp /home/debian/lab_request/storage
+ReadWritePaths=/home/debian/lab_request/log /home/debian/lab_request/tmp /home/debian/lab_request/storage
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+UMask=0007
+
+[Install]
+WantedBy=multi-user.target

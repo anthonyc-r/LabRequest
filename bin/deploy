@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Copy code, build assets, migrate and restart this app only.
+set -euo pipefail
+project_root="$(cd "$(dirname "$0")/.." && pwd)"
+deploy_host="${DEPLOY_HOST:-debian@51.195.216.102}"
+
+# Preflight before changing the remote checkout. No secrets are printed.
+ssh "$deploy_host" 'test -f /home/debian/lab_request.env && id lab-request >/dev/null && test -d /home/debian/lab_request && command -v sqlite3 >/dev/null'
+
+# Back up a live SQLite database safely, including committed WAL contents.
+ssh "$deploy_host" 'bash -s' <<'REMOTE'
+set -euo pipefail
+cd /home/debian/lab_request
+if [ -f storage/production.sqlite3 ]; then
+  umask 0077
+  sudo -n mkdir -p storage/backups
+  backup_file="storage/backups/production-$(date -u +%Y%m%dT%H%M%SZ).sqlite3"
+  sudo -n sqlite3 storage/production.sqlite3 ".backup '$backup_file'"
+  sudo -n chown -R lab-request:lab-request storage/backups
+  sudo -n chmod 700 storage/backups
+fi
+REMOTE
+
+rsync -az --delete-delay --exclude-from="$project_root/config/deploy/rsync-excludes" \
+  "$project_root/" "$deploy_host:/home/debian/lab_request/"
+
+ssh "$deploy_host" 'bash -s' <<'REMOTE'
+set -euo pipefail
+export RBENV_ROOT=/home/debian/.rbenv
+export PATH="$RBENV_ROOT/shims:$RBENV_ROOT/bin:/usr/local/bin:/usr/bin:/bin"
+set -a
+source /home/debian/lab_request.env
+set +a
+export RAILS_ENV=production
+cd /home/debian/lab_request
+umask 0007
+mkdir -p log tmp/pids storage
+sudo -n chown -R debian:lab-request log tmp storage
+sudo -n chmod -R g+rwX log tmp storage
+bundle config set --local without 'development test'
+bundle config set --local path 'vendor/bundle'
+bundle install
+bin/rails assets:precompile
+# Avoid serving mixed schema/code while migrations run.
+sudo -n systemctl stop lab-request.service
+bin/rails db:prepare
+sudo -n chown -R debian:lab-request /home/debian/lab_request
+sudo -n chmod -R g+rX,o-rwx /home/debian/lab_request
+sudo -n chown -R lab-request:lab-request log tmp storage
+sudo -n chmod -R g+rwX log tmp storage
+sudo -n install -m 644 config/deploy/lab-request.service /etc/systemd/system/lab-request.service
+sudo -n systemctl daemon-reload
+sudo -n systemctl enable --now lab-request.service
+curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 \
+  -H "Host: $(ruby -ruri -e 'puts URI(ENV.fetch("APP_URL")).host')" \
+  -H 'X-Forwarded-Proto: https' http://127.0.0.1:3100/up
+REMOTE

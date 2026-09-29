@@ -1,0 +1,50 @@
+Teachers and Lab Technicians work together in a school environment. Teachers need specific equipment, that may need technician preparation time, to carry out practical lessons. Lab technicians need to know what equipment is requested for when, and what equipment is available to them. This application will use ruby on rails.
+
+
+As a teacher
+I want to be able to log into my own account using microsoft OAuth
+So that I can manage my equipment requests
+
+As a lab technician
+I want to be able to log into my own account using microsoft OAuth
+So that I can manage lab equipment requests
+
+As a lab technician
+I want to be able to create an organization for my school
+So that I can manage lab equipment that's relevant to me
+
+As a lab technician
+I want to be able to invite teachers to my organization
+So that I can invite teachers to use the system
+
+As a lab technician
+I do not want uninvited users to be able to join my organization
+So that users not associated with my school cannot view my organization
+
+As a lab technician
+I want to be able to invite other lab technicians to join my organization
+So that other technicians can use the system
+
+As a teacher
+I want to be able to request specific equipment from lab technicians for classroom lessons
+So that I can have the equipment for that lesson
+
+As a techer
+I want to be able to cancel an equipment reqeust
+So that I can inform the technician if equipment is no longer needed
+
+As a lab technician
+I want to be able to manage an inventory of all lab equipment I have available
+So that I know what equipment is available to me
+
+As a lab technician
+I want to be able to see what equipment has been requested for what period
+So that I can approve or deny the request
+
+As a lab technician
+I want to be able to see if the requested equipment is not available
+So that I can determine whether it's possible to approve the equipment request
+
+As a lab technician
+I want to be able to see a timetable of requested equipment for any week
+So that I can see what equipment is needed where and when

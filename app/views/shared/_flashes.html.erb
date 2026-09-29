@@ -1,0 +1,1 @@
+<% flash.each do |type, message| %><div role="<%= type == 'alert' ? 'alert' : 'status' %>" class="flash <%= type %>"><%= icon(type == 'alert' ? :warning : :check) %><%= message %></div><% end %>
