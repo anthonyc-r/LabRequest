@@ -1,9 +1,8 @@
-# Replace labrequest.example.com with the actual hostname, then let Certbot
-# configure HTTPS. The HTTP server also supports Certbot's initial challenge.
+# LabRequest public hostname. Let Certbot configure HTTPS. The HTTP server also supports Certbot's initial challenge.
 server {
     listen 80;
     listen [::]:80;
-    server_name labrequest.example.com;
+    server_name lab.tonyo.tech;
 
     client_max_body_size 1m;
 

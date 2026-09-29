@@ -20,7 +20,7 @@ The seed task is additive and can be run again without duplicating the sample sc
 ## What is included
 
 - Microsoft OAuth sign-in for personal Microsoft accounts and work or school accounts from any organization.
-- School workspaces with separate inventories, members, invitations and requests.
+- Schools with separate inventories, members, invitations and requests. Microsoft provides sign-in; schools and memberships are managed by LabRequest.
 - Teacher and technician membership roles, scoped to each school.
 - Shareable invitation URLs; no email delivery or SMTP service required.
 - Inventory with stock totals, storage locations, categories, preparation times and notes.
@@ -35,7 +35,7 @@ The seed task is additive and can be run again without duplicating the sample sc
 
 1. Create a web application registration in [Microsoft Entra](https://entra.microsoft.com/).
 2. Select **Accounts in any organizational directory and personal Microsoft accounts**. The app uses Microsoft's `common` endpoint, accepting personal Microsoft accounts and work or school accounts from any organization. No tenant or email-domain allowlist is imposed.
-3. Add a **Web** redirect URI: `http://localhost:3100/auth/microsoft/callback`. Use your HTTPS application origin followed by `/auth/microsoft/callback` in production.
+3. Add a **Web** redirect URI: `http://localhost:3100/auth/microsoft/callback`. Also add the production **Web** redirect URI `https://lab.tonyo.tech/auth/microsoft/callback`.
 4. Under Microsoft Graph API permissions, add delegated **User.Read**. Some schools require an administrator to approve consent.
 5. Create a client secret. Keep its **value**, rather than the secret's ID.
 6. Copy `.env.example` to `.env` and set `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, and `APP_URL`. `.env` is ignored by Git and is **not automatically loaded**.
@@ -64,8 +64,8 @@ A technician opens **People & invitations**, chooses a role and creates a link. 
 - By default, anyone with the link can accept it. The technician can optionally restrict it to a specific Microsoft email address.
 - A technician can revoke any pending invitation.
 - Existing membership roles are preserved when an existing member follows a link.
-- Signing in alone never grants access to an existing school. A new user can create a separate school workspace as its first technician.
-- Users who belong to multiple schools can switch between their workspaces.
+- Signing in alone never grants access to an existing school. A new user can create a separate school as its first technician.
+- Users who belong to multiple schools can switch between their schools.
 
 ## Scheduling rules
 
@@ -96,6 +96,8 @@ Tests cover invitation expiry, revocation, single use, optional email restrictio
 
 ## Deployment: rsync + systemd + Nginx
 
+Live application: [https://lab.tonyo.tech](https://lab.tonyo.tech). HTTPS is managed by Certbot with automatic renewal.
+
 This follows TeacherPlanner's live deployment on `debian@51.195.216.102`: Rails/Puma runs directly on the server, systemd manages the process, and Nginx provides the public HTTPS endpoint. Docker and Kamal are not needed.
 
 LabRequest has its own directory (`/home/debian/lab_request`), service (`lab-request.service`), service user (`lab-request`), environment file (`/home/debian/lab_request.env`) and loopback port (`3100`). TeacherPlanner remains on port 3000.
@@ -104,7 +106,7 @@ LabRequest has its own directory (`/home/debian/lab_request`), service (`lab-req
 
 The existing server already has Ruby 4.0.6 under `/home/debian/.rbenv`, Nginx, SQLite and Certbot. If deploying elsewhere, install these first. Use the same Ruby version as `.ruby-version`.
 
-1. Point your chosen hostname's DNS A record to the server. Only configure an AAAA record if IPv6 also reaches this server.
+1. Point `lab.tonyo.tech`'s DNS A record to `51.195.216.102`. Only configure an AAAA record if IPv6 also reaches this server.
 2. Create the application directory and service account:
 
 ```sh
@@ -113,7 +115,7 @@ sudo useradd --system --user-group --home-dir /var/lib/lab-request --shell /usr/
 sudo install -d -o debian -g lab-request -m 750 /home/debian/lab_request
 ```
 
-3. Create `/home/debian/lab_request.env`, using `config/deploy/production.env.example` as the template. Set `APP_URL` to the HTTPS origin, set a fresh `SECRET_KEY_BASE` using `bin/rails secret`, and add the Microsoft client ID and secret. The file must contain `KEY=value` entries without `export`, and be owned by `debian` with mode `600`. Keep it outside the checkout; never commit it. Configure Microsoft's Web redirect URI as `https://YOUR_HOST/auth/microsoft/callback`.
+3. Create `/home/debian/lab_request.env`, using `config/deploy/production.env.example` as the template. Set `APP_URL` to the HTTPS origin, set a fresh `SECRET_KEY_BASE` using `bin/rails secret`, and add the Microsoft client ID and secret. The file must contain `KEY=value` entries without `export`, and be owned by `debian` with mode `600`. Keep it outside the checkout; never commit it. Configure Microsoft's Web redirect URI as `https://lab.tonyo.tech/auth/microsoft/callback`.
 4. Install the service once before the first deploy (the deploy script updates it thereafter):
 
 ```sh
@@ -123,13 +125,13 @@ ssh debian@51.195.216.102 'sudo install -m 644 /tmp/lab-request.service /etc/sys
 ```
 
 5. Run `bin/deploy` locally. It copies the application, installs production gems, compiles assets, prepares the database and starts the service. No demo accounts are seeded in production.
-6. Copy `config/deploy/nginx.conf.example` to `/etc/nginx/sites-available/lab-request` on the server and replace `labrequest.example.com` with your hostname. Enable the site, validate Nginx, then obtain the certificate:
+6. Copy `config/deploy/nginx.conf.example` to `/etc/nginx/sites-available/lab-request` on the server. Enable the site, validate Nginx, then obtain the certificate:
 
 ```sh
 sudo ln -s /etc/nginx/sites-available/lab-request /etc/nginx/sites-enabled/lab-request
 sudo nginx -t
 sudo systemctl reload nginx
-sudo certbot --nginx -d YOUR_HOST
+sudo certbot --nginx -d lab.tonyo.tech
 ```
 
 7. Open the HTTPS site and complete a Microsoft sign-in. The first technician creates their school and shares invitation links from **People & invitations**.
@@ -153,7 +155,7 @@ The script builds dependencies and assets before stopping the service, then stop
 ssh debian@51.195.216.102
 sudo systemctl status lab-request.service
 sudo journalctl -u lab-request.service -n 100 --no-pager
-curl -fsS https://YOUR_HOST/up
+curl -fsS https://lab.tonyo.tech/up
 sudo sqlite3 -readonly /home/debian/lab_request/storage/production.sqlite3
 ```
 

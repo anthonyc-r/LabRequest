@@ -114,7 +114,7 @@ class WorkflowsTest < ActionDispatch::IntegrationTest
     sign_in_as(newcomer)
     assert_redirected_to join_path(token)
     follow_redirect!
-    assert_select "button", "Join school workspace"
+    assert_select "button", "Join school"
     post join_path(token)
     assert_redirected_to root_path
     assert @school.memberships.find_by!(user: newcomer).teacher?

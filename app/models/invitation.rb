@@ -18,7 +18,7 @@ class Invitation < ApplicationRecord
   def accept!(user)
     with_lock do
       raise ArgumentError, "This invitation has expired or has already been used." unless active?
-      raise ArgumentError, "Sign in with the Microsoft email address this invitation was sent to." if email.present? && email != user.email
+      raise ArgumentError, "Sign in with the email address specified on this invitation." if email.present? && email != user.email
       # An invitation never changes an existing member's role.
       organization.memberships.find_or_create_by!(user: user) { |member| member.role = role }
       update!(accepted_at: Time.current)
