@@ -9,8 +9,8 @@ module OmniAuth
       option :client_options, {
         site: "https://graph.microsoft.com",
         auth_scheme: :request_body,
-        authorize_url: "https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize",
-        token_url: "https://login.microsoftonline.com/organizations/oauth2/v2.0/token"
+        authorize_url: "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+        token_url: "https://login.microsoftonline.com/common/oauth2/v2.0/token"
       }
       uid { raw_info.fetch("id") }
       info do

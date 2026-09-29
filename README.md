@@ -19,7 +19,7 @@ The seed task is additive and can be run again without duplicating the sample sc
 
 ## What is included
 
-- Microsoft OAuth sign-in for school/work accounts.
+- Microsoft OAuth sign-in for personal Microsoft accounts and work or school accounts from any organization.
 - School workspaces with separate inventories, members, invitations and requests.
 - Teacher and technician membership roles, scoped to each school.
 - Shareable invitation URLs; no email delivery or SMTP service required.
@@ -34,7 +34,7 @@ The seed task is additive and can be run again without duplicating the sample sc
 ## Microsoft sign-in setup
 
 1. Create a web application registration in [Microsoft Entra](https://entra.microsoft.com/).
-2. Select **Accounts in any organizational directory** (multitenant). The app uses Microsoft's `organizations` endpoint, so personal Microsoft accounts are excluded.
+2. Select **Accounts in any organizational directory and personal Microsoft accounts**. The app uses Microsoft's `common` endpoint, accepting personal Microsoft accounts and work or school accounts from any organization. No tenant or email-domain allowlist is imposed.
 3. Add a **Web** redirect URI: `http://localhost:3100/auth/microsoft/callback`. Use your HTTPS application origin followed by `/auth/microsoft/callback` in production.
 4. Under Microsoft Graph API permissions, add delegated **User.Read**. Some schools require an administrator to approve consent.
 5. Create a client secret. Keep its **value**, rather than the secret's ID.
@@ -50,7 +50,7 @@ bin/rails server -p 3100
 
 Sign-in uses OmniAuth's authorization-code flow with state verification, S256 PKCE and Rails CSRF protection on the initial POST. The server reads the user's immutable Graph ID, display name and email from `/v1.0/me`. Local identity is keyed by Microsoft ID, never by email alone. Access and refresh tokens are not persisted.
 
-References: [Microsoft authorization-code flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow) and [Graph: get a user](https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0).
+References: [Microsoft supported account types](https://learn.microsoft.com/en-us/entra/identity-platform/single-and-multi-tenant-apps), [Microsoft authorization-code flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow) and [Graph: get a user](https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0).
 
 Live Microsoft sign-in needs your app registration and credentials; automated tests use an OAuth mock.
 
