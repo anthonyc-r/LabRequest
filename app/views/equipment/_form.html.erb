@@ -1,0 +1,7 @@
+<%= form_with model: @equipment, class: 'panel form-panel' do |form| %>
+<%= render 'shared/errors', record: @equipment %>
+<div class="form-section-heading"><span class="stat-icon purple-bg"><%= icon(:box) %></span><div><h2>Equipment details</h2><p>Keep your inventory useful for everyone.</p></div></div>
+<div class="field"><%= form.label :name, 'Equipment name' %><%= form.text_field :name, required: true, maxlength: 120, placeholder: 'e.g. Compound microscope' %></div>
+<div class="form-grid"><div class="field"><%= form.label :category %><%= form.select :category, %w[Biology Chemistry Physics General] %></div><div class="field"><%= form.label :location, 'Storage location' %><%= form.text_field :location, placeholder: 'e.g. Prep room · Cupboard B' %></div><div class="field"><%= form.label :quantity, 'Total available stock' %><%= form.number_field :quantity, min: 0, required: true %></div><div class="field"><%= form.label :preparation_minutes, 'Preparation time (minutes)' %><%= form.number_field :preparation_minutes, min: 0, required: true %><small>Reserved before the lesson starts. Existing requests keep their original preparation time.</small></div></div>
+<div class="field"><%= form.label :notes, 'Notes (optional)' %><%= form.text_area :notes, rows: 3, placeholder: 'Useful details, storage or handling instructions…' %></div><div class="form-actions"><%= link_to 'Cancel', equipment_index_path, class: 'button secondary' %><%= form.submit @equipment.persisted? ? 'Save changes' : 'Add equipment', class: 'button primary' %></div>
+<% end %>
