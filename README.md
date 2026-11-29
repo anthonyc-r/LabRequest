@@ -2,6 +2,11 @@
 
 A Ruby on Rails application for school science departments. Teachers request equipment for practical lessons; lab technicians maintain stock, review requests and plan preparation.
 
+## Screenshots
+
+![screen1](./screenshots/1.png)
+![screen2](./screenshots/2.png)
+
 ## Run locally
 
 Requires Ruby 4.0.6 and Bundler. SQLite is included through the `sqlite3` gem.
